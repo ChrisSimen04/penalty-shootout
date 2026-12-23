@@ -22,18 +22,20 @@ accepted limit for 1.0.
 
 ## Game rules
 
-1. How many zones can a player choose from, and what are they called? **TODO**
-2. When is a shot a goal, and when is it saved? **TODO**
-3. Who shoots first? **TODO**
-4. The shooter doesn't choose in time. What happens? **TODO**
-5. The keeper doesn't choose in time. What happens? **TODO**
-6. Neither player chooses in time. What happens? **TODO**
-7. A player disconnects. How long can they be gone before they forfeit? **TODO**
-8. Does the match end early once one player can't catch up? **TODO**
-9. How does sudden death work, and is there a limit? **TODO**
-
-Already decided: five kicks each, a ten-second timer per kick, then sudden death.
-One round is one kick, so a match has at least ten rounds unless rule 8 ends it early.
+ **Zones:** nine. TOP_LEFT, TOP_CENTER, TOP_RIGHT, MIDDLE_LEFT, CENTER,
+   MIDDLE_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT.
+2. **Goal or save:** saved if both players pick the same zone. Otherwise a goal.
+3. **First shooter:** chosen at random, then players alternate.
+4. **Shooter times out:** the shot goes to CENTER.
+5. **Keeper times out:** the keeper stays in CENTER.
+6. **Both time out:** both default to CENTER, so it is saved. After three such
+   kicks in a row, the match is cancelled with no winner.
+7. **Disconnecting:** a player has 30 seconds to return, then forfeits. Kick timers
+   keep running. If both are gone for 30 seconds, the match is cancelled.
+8. **Early finish:** the match ends once a player's lead is larger than the number
+   of kicks the opponent has left.
+9. **Sudden death:** if tied after five kicks each, players take one kick each per
+   pair until one scores and the other misses. There is no limit on pairs.
 
 ## Architecture
 
@@ -52,8 +54,16 @@ No server owns a match. Any server can load it from Redis and continue it.
 ## Alternatives considered
 
 **TODO:** in two or three sentences each, why not (a) keep matches in one server's memory,
+
+Rejected because the match state is lost
+if that server dies. The player would reconnect to another server that has never heard
+of the match. Players connected to different servers also couldn't play each other.
+
 and (b) keep live state in MySQL?
+
+This would work, but MySQL does extra work to save
+every change safely to disk, which short-lived match state doesn't need. Redis can also expire keys automatically, so if a server crashes while resolving a kick, another can take over. The tradeoff is that Redis may lose recent data if it crashes, so finished matches are saved in MySQL.
 
 ## Open questions
 
-**TODO**
+are saves too rare with nine zones
