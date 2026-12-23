@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: game-server
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:penalty_shootout}?allowPublicKeyRetrieval=true&useSSL=false
+    username: ${MYSQL_USER:game}
+    password: ${MYSQL_PASSWORD:change-me-locally}
+  jpa:
+    # Flyway owns the schema. Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+game:
+  server-id: ${SERVER_ID:local}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
