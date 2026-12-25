@@ -7,5 +7,8 @@ public record Round(int roundNumber, Zone shotZone, Zone diveZone) {
         Zone shot = shotZone == null ? Zone.CENTER : shotZone;
         Zone dive = diveZone == null ? Zone.CENTER : diveZone;
         return shot != dive;
+    }           
+    public boolean bothTimedOut() {
+    return shotZone == null && diveZone == null;
     }
 }
