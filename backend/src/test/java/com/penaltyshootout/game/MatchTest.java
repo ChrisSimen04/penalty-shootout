@@ -18,6 +18,10 @@ class MatchTest {
         match.playRound(Zone.CENTER, Zone.CENTER);
     }
 
+    private void bothTimeOut() {
+        match.playRound(null, null);
+    }
+
     @Test
     void playersTakeTurns() {
         assertEquals(Player.B, match.nextShooter());
@@ -36,7 +40,8 @@ class MatchTest {
         assertEquals(2, match.score(Player.B));
         assertEquals(0, match.score(Player.A));
     }
-        @Test
+
+    @Test
     void endsOnceTheOpponentCannotCatchUp() {
         goal(); goal(); // B 1, A 1
         goal(); save(); // B 2, A 1
@@ -59,5 +64,26 @@ class MatchTest {
 
         save();         // A misses
         assertTrue(match.hasWon(Player.B));
+    }
+
+    @Test
+    void cancelsAfterThreeDoubleTimeoutsInARow() {
+        bothTimeOut();
+        bothTimeOut();
+        assertFalse(match.isCancelled());
+
+        bothTimeOut();
+        assertTrue(match.isCancelled());
+        assertThrows(IllegalStateException.class, this::goal);
+    }
+
+    @Test
+    void aRealKickResetsTheTimeoutCount() {
+        bothTimeOut();
+        bothTimeOut();
+        goal();
+        bothTimeOut();
+        bothTimeOut();
+        assertFalse(match.isCancelled());
     }
 }

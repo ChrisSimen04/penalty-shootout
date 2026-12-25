@@ -6,6 +6,7 @@ import java.util.List;
 public class Match {
 
     private static final int KICKS_EACH = 5;
+    private static final int TIMEOUTS_TO_CANCEL = 3;
 
     private final Player firstShooter;
     private final List<Round> rounds = new ArrayList<>();
@@ -36,7 +37,20 @@ public class Match {
     }
 
     public boolean isFinished() {
-        return hasWon(Player.A) || hasWon(Player.B);
+        return hasWon(Player.A) || hasWon(Player.B) || isCancelled();
+    }
+
+    public boolean isCancelled() {
+        int played = rounds.size();
+        if (hasWon(Player.A) || hasWon(Player.B) || played < TIMEOUTS_TO_CANCEL) {
+            return false;
+        }
+        for (Round round : rounds.subList(played - TIMEOUTS_TO_CANCEL, played)) {
+            if (!round.bothTimedOut()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public boolean hasWon(Player player) {
